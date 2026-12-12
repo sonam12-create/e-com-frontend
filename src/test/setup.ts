@@ -21,6 +21,14 @@ class ResizeObserverStub {
 }
 vi.stubGlobal('ResizeObserver', ResizeObserverStub);
 
+// Radix Select uses pointer capture and scrollIntoView, which jsdom lacks.
+Object.assign(Element.prototype, {
+  hasPointerCapture: () => false,
+  setPointerCapture: noop,
+  releasePointerCapture: noop,
+  scrollIntoView: noop,
+});
+
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
 });
