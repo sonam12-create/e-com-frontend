@@ -15,8 +15,9 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
-    "gen:api": "npx --yes openapi-typescript@7 http://localhost:3000/docs/openapi.json -o src/api/schema.d.ts && prettier --write src/api/schema.d.ts"
+    "test:e2e": "playwright test --project=flows",
+    "gen:api": "npx --yes openapi-typescript@7 http://localhost:3000/docs/openapi.json -o src/api/schema.d.ts && prettier --write src/api/schema.d.ts",
+    "shots": "playwright test --project=screenshots"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
@@ -36,6 +37,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.3.5",
