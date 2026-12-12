@@ -24,18 +24,14 @@ export const routes: RouteObject[] = [
         errorElement: <RouteError />,
         children: [
           // Public
-          { index: true, lazy: placeholder, handle: { title: 'Hearth & Co.', phase: 1 } },
-          { path: 'shop', lazy: placeholder, handle: { title: 'Shop', phase: 1 } },
-          { path: 'products/:id', lazy: placeholder, handle: { title: 'Product', phase: 1 } },
+          { index: true, lazy: page(() => import('@/pages/home/home-page')) },
+          { path: 'shop', lazy: page(() => import('@/pages/shop/catalogue-page')) },
+          { path: 'products/:id', lazy: page(() => import('@/pages/product/product-page')) },
           {
             element: <GuestOnly />,
             children: [
-              { path: 'login', lazy: placeholder, handle: { title: 'Sign in', phase: 1 } },
-              {
-                path: 'register',
-                lazy: placeholder,
-                handle: { title: 'Create an account', phase: 1 },
-              },
+              { path: 'login', lazy: page(() => import('@/pages/auth/login-page')) },
+              { path: 'register', lazy: page(() => import('@/pages/auth/register-page')) },
             ],
           },
 
@@ -96,6 +92,7 @@ export const routes: RouteObject[] = [
             ],
           },
 
+          { path: 'credits', lazy: page(() => import('@/pages/credits-page')) },
           { path: '*', element: <NotFoundPage /> },
         ],
       },
