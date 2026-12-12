@@ -95,7 +95,8 @@ describe('catalogue', () => {
       http.get(`${API}/products`, () => HttpResponse.json(page([makeProduct({ stock: 0 })]))),
     );
     renderApp('/shop');
-    const card = (await screen.findByText('French Press 1L')).closest('a');
+    const link = await screen.findByRole('link', { name: 'French Press 1L' });
+    const card = link.closest('li');
     expect(card).not.toBeNull();
     expect(within(card as HTMLElement).getByText('Out of stock')).toBeInTheDocument();
   });

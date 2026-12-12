@@ -29,9 +29,10 @@ function CartLink() {
   const count = cart.data?.itemCount ?? 0;
   return (
     <Button asChild variant="ghost" className={cn('relative px-3', BAR_BUTTON)}>
-      <Link to="/cart" aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}>
+      {/* The label contains the visible text ("Cart 2"), as WCAG 2.5.3 asks. */}
+      <Link to="/cart" aria-label={`Cart, ${String(count)} ${count === 1 ? 'item' : 'items'}`}>
         <ShoppingCart aria-hidden className="size-5" />
-        <span className="hidden sm:inline">Cart</span>
+        <span className="hidden sm:inline">Cart</span>{' '}
         {count > 0 && (
           <span
             aria-hidden
