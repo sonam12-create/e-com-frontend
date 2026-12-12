@@ -7,7 +7,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://bazario-api.vercel.app/:path*"
+      "destination": "https://bazario-api-one.vercel.app/:path*"
     },
     {
       "source": "/(.*)",
