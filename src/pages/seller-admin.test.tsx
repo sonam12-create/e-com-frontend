@@ -150,12 +150,19 @@ describe('seller products', () => {
   });
 });
 
-describe('fulfilment', () => {
-  it('opens an order by number and moves it forward one step', async () => {
+describe('orders to fulfil', () => {
+  it("lists orders with the seller's products, filters by status and moves one forward", async () => {
     let current = order();
+    const lists: URLSearchParams[] = [];
     const statuses: unknown[] = [];
-    const { router } = renderApp('/seller/fulfilment', ['seller']);
+    const { router } = renderApp('/seller/orders', ['seller']);
     server.use(
+      http.get(`${API}/orders/selling`, ({ request }) => {
+        const q = new URL(request.url).searchParams;
+        lists.push(q);
+        const status = q.get('status');
+        return HttpResponse.json(page(!status || status === current.status ? [current] : []));
+      }),
       http.get(`${API}/orders/:id`, () => HttpResponse.json(current)),
       http.patch(`${API}/orders/:id/status`, async ({ request }) => {
         const body = (await request.json()) as { status: Order['status'] };
@@ -165,16 +172,22 @@ describe('fulfilment', () => {
       }),
     );
 
-    const input = await screen.findByLabelText('Order number');
-    await userEvent.type(input, 'not-an-id');
-    await userEvent.click(screen.getByRole('button', { name: 'Open order' }));
-    expect(await screen.findByText(/Paste the full order number/)).toBeInTheDocument();
+    const list = await screen.findByRole('list', { name: 'Orders containing your products' });
+    expect(within(list).getByText('French Press 1L')).toBeInTheDocument();
 
-    await userEvent.clear(input);
-    await userEvent.type(input, ` #${ORDER_ID.toUpperCase()} `);
-    await userEvent.click(screen.getByRole('button', { name: 'Open order' }));
-    expect(router.state.location.search).toBe(`?order=${ORDER_ID}`);
+    await userEvent.click(screen.getByRole('button', { name: 'Paid' }));
+    expect(await screen.findByText('No paid orders')).toBeInTheDocument();
+    expect(lists.at(-1)?.get('status')).toBe('paid');
+    await userEvent.click(screen.getByRole('button', { name: 'All' }));
 
+    await userEvent.click(
+      within(
+        await screen.findByRole('list', { name: 'Orders containing your products' }),
+      ).getByRole('link'),
+    );
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe(`/seller/orders/${ORDER_ID}`);
+    });
     await userEvent.click(await screen.findByRole('button', { name: 'Mark as paid' }));
     expect(await screen.findByRole('button', { name: 'Mark as shipped' })).toBeInTheDocument();
     expect(statuses).toEqual([{ status: 'paid' }]);
@@ -182,12 +195,22 @@ describe('fulfilment', () => {
     expect(screen.queryByRole('button', { name: 'Cancel order' })).toBeNull();
   });
 
-  it('shows no action once an order is delivered', async () => {
-    renderApp(`/seller/fulfilment?order=${ORDER_ID}`, ['seller']);
+  it('says so when no one has bought anything yet', async () => {
+    renderApp('/seller/orders', ['seller']);
+    server.use(http.get(`${API}/orders/selling`, () => HttpResponse.json(page([]))));
+    expect(await screen.findByText('No orders yet')).toBeInTheDocument();
+    expect(
+      screen.getByText('When someone buys one of your products, the order shows up here.'),
+    ).toBeInTheDocument();
+  });
+
+  it('sends old order-number links to the order itself', async () => {
+    const { router } = renderApp(`/seller/fulfilment?order=${ORDER_ID}`, ['seller']);
     server.use(
       http.get(`${API}/orders/:id`, () => HttpResponse.json(order({ status: 'delivered' }))),
     );
     expect(await screen.findByRole('heading', { name: /Order #/ })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(`/seller/orders/${ORDER_ID}`);
     expect(screen.queryByRole('button', { name: /Mark as/ })).toBeNull();
   });
 });
