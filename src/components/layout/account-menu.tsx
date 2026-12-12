@@ -13,6 +13,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
+import { cn } from '@/lib/utils';
+
+import { BAR_BUTTON } from './bar';
 import { useAccountLinks } from './nav-links';
 
 export function AccountMenu() {
@@ -22,8 +25,11 @@ export function AccountMenu() {
 
   if (!user) {
     return (
-      <Button asChild variant="ghost">
-        <Link to="/login">Sign in</Link>
+      <Button asChild variant="ghost" className={BAR_BUTTON}>
+        <Link to="/login">
+          <UserRound aria-hidden />
+          Sign in
+        </Link>
       </Button>
     );
   }
@@ -31,7 +37,11 @@ export function AccountMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="gap-1.5" aria-label={`Account menu for ${user.name}`}>
+        <Button
+          variant="ghost"
+          className={cn('gap-1.5', BAR_BUTTON)}
+          aria-label={`Account menu for ${user.name}`}
+        >
           <UserRound aria-hidden />
           <span className="hidden max-w-32 truncate lg:inline">{user.name}</span>
           <ChevronDown aria-hidden className="size-4 opacity-60" />

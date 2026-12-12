@@ -1,25 +1,25 @@
-import { Menu, ShoppingBag } from 'lucide-react';
+import { LayoutGrid, Menu, ShoppingCart } from 'lucide-react';
 import { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router';
+import { Link, NavLink, useNavigate, useSearchParams } from 'react-router';
 
 import { useAuth } from '@/auth/auth-context';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCart } from '@/hooks/use-cart';
+import { useCategories } from '@/hooks/use-catalogue';
 import { cn } from '@/lib/utils';
 
 import { AccountMenu } from './account-menu';
+import { BAR_BUTTON } from './bar';
 import { HeaderSearch } from './header-search';
 import { useAccountLinks } from './nav-links';
 import { Wordmark } from './wordmark';
 
-const navClass = ({ isActive }: { isActive: boolean }) =>
+const sheetLink = ({ isActive }: { isActive: boolean }) =>
   cn(
-    'inline-flex min-h-11 items-center px-2 text-sm font-medium transition-colors hover:text-primary',
-    isActive
-      ? 'text-foreground underline decoration-primary decoration-2 underline-offset-8'
-      : 'text-muted-foreground',
+    'inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium transition-colors hover:bg-accent',
+    isActive ? 'text-ink underline underline-offset-4' : 'text-ink-muted',
   );
 
 function CartLink() {
@@ -28,13 +28,14 @@ function CartLink() {
   if (!hasRole('customer')) return null;
   const count = cart.data?.itemCount ?? 0;
   return (
-    <Button asChild variant="ghost" size="icon" className="relative">
+    <Button asChild variant="ghost" className={cn('relative px-3', BAR_BUTTON)}>
       <Link to="/cart" aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}>
-        <ShoppingBag aria-hidden className="size-5" />
+        <ShoppingCart aria-hidden className="size-5" />
+        <span className="hidden sm:inline">Cart</span>
         {count > 0 && (
           <span
             aria-hidden
-            className="absolute top-1 right-0.5 grid min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] leading-5 font-semibold text-primary-foreground"
+            className="absolute top-0.5 left-6 grid min-w-5 place-items-center rounded-full bg-clay px-1 text-xs leading-5 font-semibold text-primary-foreground"
           >
             {count > 99 ? '99+' : count}
           </span>
@@ -49,6 +50,7 @@ function MobileMenu() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const groups = useAccountLinks();
+  const categories = useCategories();
   const close = () => {
     setOpen(false);
   };
@@ -56,34 +58,49 @@ function MobileMenu() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu">
-          <Menu aria-hidden className="size-5" />
+        <Button
+          variant="ghost"
+          size="icon"
+          className={cn('-ml-2 md:hidden', BAR_BUTTON)}
+          aria-label="Open menu"
+        >
+          <Menu aria-hidden className="size-6" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-full max-w-sm overflow-y-auto">
-        <SheetHeader>
-          <SheetTitle className="font-serif text-2xl">Hearth &amp; Co.</SheetTitle>
+      <SheetContent side="left" className="w-full max-w-sm gap-0 overflow-y-auto">
+        <SheetHeader className="border-b">
+          <SheetTitle className="type-h3">
+            {user ? `Hello, ${user.name.split(' ')[0] ?? user.name}` : 'Bazario'}
+          </SheetTitle>
         </SheetHeader>
-        <div className="flex flex-col gap-6 px-4 pb-8">
-          <HeaderSearch onDone={close} />
-          <nav aria-label="Shop" className="flex flex-col">
-            <NavLink to="/shop" className={navClass} onClick={close}>
-              Shop everything
-            </NavLink>
-          </nav>
+        <div className="flex flex-col gap-6 px-4 py-6">
           {groups.map((group) => (
             <nav key={group.label} aria-label={group.label} className="flex flex-col">
-              <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                {group.label}
-              </p>
+              <p className="mb-1 type-eyebrow">{group.label}</p>
               {group.links.map((link) => (
-                <NavLink key={link.to} to={link.to} end className={navClass} onClick={close}>
+                <NavLink key={link.to} to={link.to} end className={sheetLink} onClick={close}>
                   <link.icon aria-hidden className="mr-2 size-4" />
                   {link.label}
                 </NavLink>
               ))}
             </nav>
           ))}
+          <nav aria-label="Categories" className="flex flex-col">
+            <p className="mb-1 type-eyebrow">Shop by category</p>
+            <NavLink to="/shop" end className={sheetLink} onClick={close}>
+              All products
+            </NavLink>
+            {categories.data?.data.map((c) => (
+              <Link
+                key={c.id}
+                to={`/shop?categoryId=${c.id}`}
+                className={sheetLink({ isActive: false })}
+                onClick={close}
+              >
+                {c.name}
+              </Link>
+            ))}
+          </nav>
           {user ? (
             <Button
               variant="outline"
@@ -111,31 +128,73 @@ function MobileMenu() {
   );
 }
 
+/** White strip under the bar: every category, scrolling sideways when it runs out of room. */
+function CategoryStrip() {
+  const categories = useCategories();
+  const [params] = useSearchParams();
+  const active = params.get('categoryId');
+  const item =
+    'inline-flex min-h-11 shrink-0 items-center gap-1.5 border-b px-3 text-sm whitespace-nowrap text-ink-muted transition-colors hover:text-ink';
+
+  return (
+    <nav aria-label="Categories" className="border-b">
+      <ul className="page-wrap flex [scrollbar-width:none] overflow-x-auto [&::-webkit-scrollbar]:hidden">
+        <li>
+          <Link to="/shop" className={cn(item, 'border-transparent')}>
+            <LayoutGrid aria-hidden className="size-4" />
+            All products
+          </Link>
+        </li>
+        {categories.isPending
+          ? Array.from({ length: 8 }, (_, i) => (
+              <li key={i} className="flex items-center px-3">
+                <Skeleton className="h-4 w-20" />
+              </li>
+            ))
+          : categories.data?.data.map((c) => (
+              <li key={c.id}>
+                <Link
+                  to={`/shop?categoryId=${c.id}`}
+                  aria-current={active === c.id ? 'page' : undefined}
+                  className={cn(
+                    item,
+                    active === c.id ? 'border-ink text-ink' : 'border-transparent',
+                  )}
+                >
+                  {c.name}
+                </Link>
+              </li>
+            ))}
+      </ul>
+    </nav>
+  );
+}
+
 export function SiteHeader() {
   const { state } = useAuth();
   return (
-    <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
-      <div className="page-wrap flex h-16 items-center gap-3">
-        <MobileMenu />
-        <Wordmark />
-        <nav aria-label="Main" className="ml-4 hidden md:flex">
-          <NavLink to="/shop" className={navClass}>
-            Shop
-          </NavLink>
-        </nav>
-        <HeaderSearch className="ml-auto hidden w-full max-w-sm md:block" />
-        <div className="ml-auto flex items-center gap-1 md:ml-2">
-          {state.status === 'loading' ? (
-            <Skeleton className="h-11 w-24" aria-label="Loading account" />
-          ) : (
-            <>
-              <CartLink />
-              <div className="hidden md:block">
-                <AccountMenu />
-              </div>
-            </>
-          )}
+    <header className="sticky top-0 z-10 bg-background/95 backdrop-blur">
+      <div className="border-b">
+        <div className="page-wrap flex flex-wrap items-center gap-x-3 gap-y-2 py-2 md:h-16 md:flex-nowrap md:gap-x-6 md:py-0">
+          <MobileMenu />
+          <Wordmark />
+          <HeaderSearch className="order-last w-full md:order-none md:max-w-2xl md:flex-1" />
+          <div className="ml-auto flex items-center gap-1">
+            {state.status === 'loading' ? (
+              <Skeleton className="h-11 w-24" aria-label="Loading account" />
+            ) : (
+              <>
+                <div className="hidden md:block">
+                  <AccountMenu />
+                </div>
+                <CartLink />
+              </>
+            )}
+          </div>
         </div>
+      </div>
+      <div className="hidden md:block">
+        <CategoryStrip />
       </div>
     </header>
   );
