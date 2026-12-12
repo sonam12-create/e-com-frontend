@@ -1,4 +1,4 @@
-import type { RouteObject } from 'react-router';
+import { Navigate, type RouteObject } from 'react-router';
 
 import { GuestOnly, RequireAuth } from '@/auth/guards';
 import { AppShell } from '@/components/layout/app-shell';
@@ -11,9 +11,7 @@ const page = (load: () => Promise<{ default: React.ComponentType }>) => async ()
   Component: (await load()).default,
 });
 
-const placeholder = page(() => import('@/pages/placeholder-page'));
-
-/** Screens are filled in phase by phase; `handle` labels the phase-0 placeholders. */
+/** Every screen is lazy-loaded (default export). */
 export const routes: RouteObject[] = [
   {
     element: <AppShell />,
@@ -58,11 +56,20 @@ export const routes: RouteObject[] = [
                 children: [
                   { index: true, lazy: page(() => import('@/pages/account/profile-page')) },
                   {
-                    path: 'addresses',
-                    lazy: page(() => import('@/pages/account/addresses-page')),
+                    // Addresses and orders belong to buyers only.
+                    element: <RequireAuth roles={['customer']} />,
+                    children: [
+                      {
+                        path: 'addresses',
+                        lazy: page(() => import('@/pages/account/addresses-page')),
+                      },
+                      { path: 'orders', lazy: page(() => import('@/pages/account/orders-page')) },
+                      {
+                        path: 'orders/:id',
+                        lazy: page(() => import('@/pages/account/order-page')),
+                      },
+                    ],
                   },
-                  { path: 'orders', lazy: page(() => import('@/pages/account/orders-page')) },
-                  { path: 'orders/:id', lazy: page(() => import('@/pages/account/order-page')) },
                 ],
               },
             ],
@@ -73,18 +80,25 @@ export const routes: RouteObject[] = [
             path: 'seller',
             element: <RequireAuth roles={['seller']} />,
             children: [
-              { path: 'products', lazy: placeholder, handle: { title: 'My products', phase: 3 } },
               {
-                path: 'products/new',
-                lazy: placeholder,
-                handle: { title: 'Add a product', phase: 3 },
+                lazy: page(() => import('@/pages/seller/seller-layout')),
+                children: [
+                  { index: true, element: <Navigate to="products" replace /> },
+                  { path: 'products', lazy: page(() => import('@/pages/seller/products-page')) },
+                  {
+                    path: 'products/new',
+                    lazy: page(() => import('@/pages/seller/new-product-page')),
+                  },
+                  {
+                    path: 'products/:id/edit',
+                    lazy: page(() => import('@/pages/seller/edit-product-page')),
+                  },
+                  {
+                    path: 'fulfilment',
+                    lazy: page(() => import('@/pages/seller/fulfilment-page')),
+                  },
+                ],
               },
-              {
-                path: 'products/:id/edit',
-                lazy: placeholder,
-                handle: { title: 'Edit product', phase: 3 },
-              },
-              { path: 'fulfilment', lazy: placeholder, handle: { title: 'Fulfilment', phase: 3 } },
             ],
           },
 
@@ -93,9 +107,19 @@ export const routes: RouteObject[] = [
             path: 'admin',
             element: <RequireAuth roles={['admin']} />,
             children: [
-              { path: 'users', lazy: placeholder, handle: { title: 'Users', phase: 3 } },
-              { path: 'categories', lazy: placeholder, handle: { title: 'Categories', phase: 3 } },
-              { path: 'orders', lazy: placeholder, handle: { title: 'All orders', phase: 3 } },
+              {
+                lazy: page(() => import('@/pages/admin/admin-layout')),
+                children: [
+                  { index: true, element: <Navigate to="users" replace /> },
+                  { path: 'users', lazy: page(() => import('@/pages/admin/users-page')) },
+                  {
+                    path: 'categories',
+                    lazy: page(() => import('@/pages/admin/categories-page')),
+                  },
+                  { path: 'orders', lazy: page(() => import('@/pages/admin/orders-page')) },
+                  { path: 'orders/:id', lazy: page(() => import('@/pages/admin/order-page')) },
+                ],
+              },
             ],
           },
 

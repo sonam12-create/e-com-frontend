@@ -32,8 +32,13 @@ export function useAccountLinks(): NavGroup[] {
       label: 'Your account',
       links: [
         { to: '/account', label: 'Profile', icon: UserRound },
-        { to: '/account/addresses', label: 'Addresses', icon: MapPin },
-        { to: '/account/orders', label: 'Orders', icon: ClipboardList },
+        // Only customers can buy, so only they have addresses and orders of their own.
+        ...(hasRole('customer')
+          ? [
+              { to: '/account/addresses', label: 'Addresses', icon: MapPin },
+              { to: '/account/orders', label: 'Orders', icon: ClipboardList },
+            ]
+          : []),
       ],
     },
   ];
