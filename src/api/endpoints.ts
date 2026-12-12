@@ -118,6 +118,9 @@ export const ordersApi = {
   },
   list: (params: OrderListParams = {}, signal?: AbortSignal) =>
     api<Paginated<Order>>(`/orders${qs(params)}`, { signal }),
+  /** Seller: orders containing my products, newest first (GET /orders/selling). */
+  listSelling: (params: OrderListParams = {}, signal?: AbortSignal) =>
+    api<Paginated<Order>>(`/orders/selling${qs(params)}`, { signal }),
   get: (id: string, signal?: AbortSignal) => api<Order>(`/orders/${id}`, { signal }),
   setStatus: (id: string, status: ForwardStatus) =>
     api<Order>(`/orders/${id}/status`, json('PATCH', { status })),

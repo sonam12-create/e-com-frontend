@@ -29,6 +29,8 @@ export const queryKeys = {
   cart: () => ['cart'] as const,
   addresses: () => ['addresses'] as const,
   orders: (params: OrderListParams = {}) => ['orders', 'list', params] as const,
+  /** Under ['orders', 'list'] so every order-list invalidation reaches it too. */
+  sellingOrders: (params: OrderListParams = {}) => ['orders', 'list', 'selling', params] as const,
   order: (id: string) => ['orders', 'detail', id] as const,
   users: (params: UserListParams = {}) => ['users', 'list', params] as const,
   user: (id: string) => ['users', 'detail', id] as const,

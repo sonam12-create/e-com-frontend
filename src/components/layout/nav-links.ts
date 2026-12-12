@@ -48,7 +48,7 @@ export function useAccountLinks(): NavGroup[] {
       links: [
         { to: '/seller/products', label: 'My products', icon: Package },
         { to: '/seller/products/new', label: 'Add a product', icon: PackagePlus },
-        { to: '/seller/fulfilment', label: 'Fulfil an order', icon: Truck },
+        { to: '/seller/orders', label: 'Orders to fulfil', icon: Truck },
       ],
     });
   }

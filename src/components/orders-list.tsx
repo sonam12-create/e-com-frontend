@@ -7,7 +7,7 @@ import { OrderStatusBadge } from '@/components/order-status-badge';
 import { Pager } from '@/components/pager';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useOrders } from '@/hooks/use-orders';
+import { useOrders, type OrdersScope } from '@/hooks/use-orders';
 import { errorMessage } from '@/lib/errors';
 import { formatDate, formatMoney } from '@/lib/money';
 import { isOrderStatus, ORDER_STATUSES, orderRef, STATUS_LABEL } from '@/lib/orders';
@@ -20,16 +20,21 @@ export function OrdersList({
   title,
   listLabel,
   detailPath,
+  scope = 'mine',
+  intro,
 }: {
   title: string;
   listLabel: string;
   detailPath: (id: string) => string;
+  scope?: OrdersScope;
+  intro?: string;
 }) {
   const [params, setParams] = useSearchParams();
   const rawStatus = params.get('status');
   const status = isOrderStatus(rawStatus) ? rawStatus : undefined;
   const page = Math.max(1, Number(params.get('page')) || 1);
-  const orders = useOrders({ page, limit: LIMIT, ...(status && { status }) });
+  const orders = useOrders({ page, limit: LIMIT, ...(status && { status }) }, scope);
+  const selling = scope === 'selling';
 
   useEffect(() => {
     document.title = `${title} · Bazario`;
@@ -45,6 +50,7 @@ export function OrdersList({
     <div className="grid gap-8">
       <div>
         <h1 className="type-h3">{title}</h1>
+        {intro && <p className="mt-2 max-w-prose text-sm text-ink-muted">{intro}</p>}
         <nav aria-label="Filter by status" className="mt-5 flex flex-wrap gap-2">
           {[undefined, ...ORDER_STATUSES].map((s) => (
             <button
@@ -86,9 +92,13 @@ export function OrdersList({
             {status ? `No ${STATUS_LABEL[status].toLowerCase()} orders` : 'No orders yet'}
           </p>
           <p className="mt-2 text-sm text-ink-muted">
-            {status ? 'Try another status.' : 'When you place an order, it shows up here.'}
+            {status
+              ? 'Try another status.'
+              : selling
+                ? 'When someone buys one of your products, the order shows up here.'
+                : 'When you place an order, it shows up here.'}
           </p>
-          {!status && (
+          {!status && !selling && (
             <Button asChild className="mt-6">
               <Link to="/shop">Browse the shop</Link>
             </Button>

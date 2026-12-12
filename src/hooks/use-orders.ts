@@ -6,11 +6,17 @@ import type { ForwardStatus, OrderListParams } from '@/api/types';
 import { orderRef, STATUS_LABEL } from '@/lib/orders';
 import { queryKeys } from '@/lib/query';
 
-/** Your own orders (admins: all orders), newest first. */
-export function useOrders(params: OrderListParams) {
+export type OrdersScope = 'mine' | 'selling';
+
+/**
+ * Newest first. `mine`: your own orders (admins: all orders). `selling`: orders containing the
+ * seller's products.
+ */
+export function useOrders(params: OrderListParams, scope: OrdersScope = 'mine') {
   return useQuery({
-    queryKey: queryKeys.orders(params),
-    queryFn: ({ signal }) => ordersApi.list(params, signal),
+    queryKey: scope === 'selling' ? queryKeys.sellingOrders(params) : queryKeys.orders(params),
+    queryFn: ({ signal }) =>
+      scope === 'selling' ? ordersApi.listSelling(params, signal) : ordersApi.list(params, signal),
     placeholderData: keepPreviousData,
   });
 }

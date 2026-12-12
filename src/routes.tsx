@@ -93,6 +93,8 @@ export const routes: RouteObject[] = [
                     path: 'products/:id/edit',
                     lazy: page(() => import('@/pages/seller/edit-product-page')),
                   },
+                  { path: 'orders', lazy: page(() => import('@/pages/seller/orders-page')) },
+                  { path: 'orders/:id', lazy: page(() => import('@/pages/seller/order-page')) },
                   {
                     path: 'fulfilment',
                     lazy: page(() => import('@/pages/seller/fulfilment-page')),
