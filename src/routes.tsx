@@ -39,12 +39,11 @@ export const routes: RouteObject[] = [
           {
             element: <RequireAuth roles={['customer']} />,
             children: [
-              { path: 'cart', lazy: placeholder, handle: { title: 'Your cart', phase: 2 } },
-              { path: 'checkout', lazy: placeholder, handle: { title: 'Checkout', phase: 2 } },
+              { path: 'cart', lazy: page(() => import('@/pages/cart/cart-page')) },
+              { path: 'checkout', lazy: page(() => import('@/pages/checkout/checkout-page')) },
               {
                 path: 'checkout/done/:id',
-                lazy: placeholder,
-                handle: { title: 'Order placed', phase: 2 },
+                lazy: page(() => import('@/pages/checkout/order-placed-page')),
               },
             ],
           },
@@ -54,10 +53,18 @@ export const routes: RouteObject[] = [
             path: 'account',
             element: <RequireAuth />,
             children: [
-              { index: true, lazy: placeholder, handle: { title: 'Profile', phase: 2 } },
-              { path: 'addresses', lazy: placeholder, handle: { title: 'Addresses', phase: 2 } },
-              { path: 'orders', lazy: placeholder, handle: { title: 'Your orders', phase: 2 } },
-              { path: 'orders/:id', lazy: placeholder, handle: { title: 'Order', phase: 2 } },
+              {
+                lazy: page(() => import('@/pages/account/account-layout')),
+                children: [
+                  { index: true, lazy: page(() => import('@/pages/account/profile-page')) },
+                  {
+                    path: 'addresses',
+                    lazy: page(() => import('@/pages/account/addresses-page')),
+                  },
+                  { path: 'orders', lazy: page(() => import('@/pages/account/orders-page')) },
+                  { path: 'orders/:id', lazy: page(() => import('@/pages/account/order-page')) },
+                ],
+              },
             ],
           },
 
