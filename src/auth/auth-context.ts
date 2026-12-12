@@ -15,6 +15,8 @@ export interface AuthContextValue {
   login: (input: LoginInput) => Promise<Session>;
   register: (input: RegisterInput) => Promise<Session>;
   logout: () => Promise<void>;
+  /** Replace the signed-in user's profile after a server update (e.g. rename). */
+  updateUser: (user: User) => void;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

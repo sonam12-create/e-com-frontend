@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 
 import { logout as apiLogout, onSessionChange, refreshSession } from '@/api/client';
 import { authApi } from '@/api/endpoints';
-import type { RoleName, Session } from '@/api/types';
+import type { RoleName, Session, User } from '@/api/types';
 import { PRIVATE_ROOTS } from '@/lib/query';
 
 import { AuthContext, type AuthContextValue, type AuthState } from './auth-context';
@@ -53,6 +53,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [state],
   );
 
+  const updateUser = useCallback((user: User) => {
+    setState((s) => (s.status === 'authenticated' && s.user.id === user.id ? { ...s, user } : s));
+  }, []);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       state,
@@ -61,8 +65,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login: authApi.login,
       register: authApi.register,
       logout: apiLogout,
+      updateUser,
     }),
-    [state, hasRole],
+    [state, hasRole, updateUser],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;
