@@ -66,6 +66,19 @@ cancels; seller creates a product → sees it in the shop → a buyer orders it 
 Orders to fulfil and marks it paid → switches the product off → deletes it; admin
 gives a user the seller role. The axe scan checks WCAG 2.2 A/AA rules on 15 pages (18 with admin).
 
+## Deploy to Vercel (free)
+
+Deploy the API first (see the backend README). Then on Vercel: _Add New → Project_, import this
+repository (for example as `bazario`), add the environment variable `VITE_API_URL` = `/api`, and
+deploy. [vercel.json](vercel.json) builds with Vite, serves `index.html` for every app route, and
+proxies `/api/*` to the API on the server side, so the browser talks to one origin and the
+`SameSite=Strict` refresh cookie works in every browser.
+
+- If the API project is not at `https://bazario-api.vercel.app`, change the `/api/:path*`
+  destination in `vercel.json` and push.
+- Set the API's `CORS_ORIGINS` to this site's URL and its `REFRESH_COOKIE_PATH` to `/api/auth`.
+- Local development is unchanged: Vite on `localhost:5173` calls `VITE_API_URL` directly.
+
 ## How it works
 
 - **Auth.** The access token lives only in memory; the refresh token is the API's httpOnly
