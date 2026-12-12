@@ -1,0 +1,200 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/newsreader/wght.css';
+@import '@fontsource-variable/inter/wght.css';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Hearth & Co. design tokens: the ONE source for colour, type, radius, spacing and shadow.
+ * Source: ui-ux-pro-max (E-commerce Luxury stone neutrals + warm CTA; Newsreader / Inter),
+ * warmed for a "hearth" brand. Contrast checked (WCAG AA): see CLAUDE.md > Design tokens.
+ * Components use the semantic names (bg-primary, text-muted-foreground...), never raw hex.
+ */
+:root {
+  --radius: 0.625rem;
+
+  --background: #faf7f2; /* cream */
+  --foreground: #1c1917; /* stone-900, 16.4:1 on cream */
+  --card: #ffffff;
+  --card-foreground: #1c1917;
+  --popover: #ffffff;
+  --popover-foreground: #1c1917;
+
+  --primary: #a6461f; /* ember: white text 5.97:1 */
+  --primary-hover: #8f3b19;
+  --primary-foreground: #ffffff;
+
+  --secondary: #f3ede4; /* oat */
+  --secondary-foreground: #1c1917;
+
+  --muted: #f3ede4;
+  --muted-foreground: #57534e; /* 7.1:1 on cream, 6.6:1 on oat */
+
+  --accent: #efe6d8;
+  --accent-foreground: #1c1917;
+
+  --brass: #854d0e; /* text-safe gold, 6.4:1 on cream */
+
+  --destructive: #b91c1c; /* 6.5:1 on white */
+  --destructive-foreground: #ffffff;
+  --success: #15803d; /* 5.0:1 on white */
+  --success-foreground: #ffffff;
+  --warning: #92400e;
+
+  --border: #e4dccf;
+  --input: #d6ccbc;
+  --ring: #a6461f;
+
+  /* Product placeholder tints (category colour + initials), all pass 4.5:1 with --foreground */
+  --tint-1: #f1d9c9;
+  --tint-2: #dfe5d3;
+  --tint-3: #d9e2ea;
+  --tint-4: #eedfc0;
+  --tint-5: #e7d6df;
+  --tint-6: #d8e3df;
+}
+
+.dark {
+  --background: #171412;
+  --foreground: #f5f0e8;
+  --card: #201c19;
+  --card-foreground: #f5f0e8;
+  --popover: #201c19;
+  --popover-foreground: #f5f0e8;
+  --primary: #e0875e;
+  --primary-hover: #eb9c77;
+  --primary-foreground: #1c1917;
+  --secondary: #2a2420;
+  --secondary-foreground: #f5f0e8;
+  --muted: #2a2420;
+  --muted-foreground: #c2b8ab;
+  --accent: #332b26;
+  --accent-foreground: #f5f0e8;
+  --brass: #e2b261;
+  --destructive: #f87171;
+  --destructive-foreground: #1c1917;
+  --success: #4ade80;
+  --success-foreground: #1c1917;
+  --warning: #fbbf24;
+  --border: #3a322c;
+  --input: #4a403a;
+  --ring: #e0875e;
+  --tint-1: #4a3226;
+  --tint-2: #333b2c;
+  --tint-3: #2c3640;
+  --tint-4: #463a22;
+  --tint-5: #40303a;
+  --tint-6: #2b3b36;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Newsreader Variable', ui-serif, Georgia, serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-brass: var(--brass);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-tint-1: var(--tint-1);
+  --color-tint-2: var(--tint-2);
+  --color-tint-3: var(--tint-3);
+  --color-tint-4: var(--tint-4);
+  --color-tint-5: var(--tint-5);
+  --color-tint-6: var(--tint-6);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Warm, low shadows (stone-tinted, never pure black) */
+  --shadow-xs: 0 1px 2px 0 rgb(68 64 60 / 0.06);
+  --shadow-sm: 0 1px 3px 0 rgb(68 64 60 / 0.08), 0 1px 2px -1px rgb(68 64 60 / 0.06);
+  --shadow-md: 0 6px 16px -4px rgb(68 64 60 / 0.12), 0 2px 4px -2px rgb(68 64 60 / 0.06);
+  --shadow-lg: 0 16px 32px -12px rgb(68 64 60 / 0.18);
+
+  /* Type scale (1.25 ratio, 16px body) */
+  --text-display: 3.5rem;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.02em;
+
+  /* Motion: 150-300ms micro-interactions */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* z-index scale: 10 sticky, 20 dropdown, 30 overlay, 50 toast */
+}
+
+/* Equal left/right content edges on every page (Taste rule 4). */
+@utility page-wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background font-sans text-base leading-relaxed text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-serif tracking-tight text-balance;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  a[href],
+  summary,
+  label[for],
+  select {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
