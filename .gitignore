@@ -1,0 +1,25 @@
+node_modules
+dist
+coverage
+playwright-report
+test-results
+blob-report
+*.tsbuildinfo
+*.log
+
+# Env: commit only the example
+.env
+.env.*
+!.env.example
+
+# Local-only notes (same rule as the backend): every .md except README.md
+*.md
+!README.md
+
+# Design skill scratch output
+.taste-skill
+shots
+
+# Third-party design skills (restore from skills-lock.json); local Claude settings
+.claude/skills/
+.claude/settings.local.json
