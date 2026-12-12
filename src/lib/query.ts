@@ -34,7 +34,7 @@ export const queryKeys = {
   user: (id: string) => ['users', 'detail', id] as const,
 };
 
-export const PRIVATE_ROOTS: readonly string[] = ['cart', 'addresses', 'orders', 'users'];
+export const PRIVATE_ROOTS: readonly string[] = ['cart', 'addresses', 'orders', 'users', 'seller'];
 
 const NO_RETRY_STATUSES = new Set([400, 401, 403, 404, 409, 422, 429]);
 
