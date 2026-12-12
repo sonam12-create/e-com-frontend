@@ -23,3 +23,6 @@ shots
 # Third-party design skills (restore from skills-lock.json); local Claude settings
 .claude/skills/
 .claude/settings.local.json
+
+# Vercel CLI
+.vercel/
