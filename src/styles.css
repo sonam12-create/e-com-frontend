@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+/* The skills' data files mention utility names; never generate CSS from them. */
+@source not '../.claude';
+@source not '../.taste-skill';
 @import 'tw-animate-css';
 @import '@fontsource-variable/newsreader/wght.css';
 @import '@fontsource-variable/inter/wght.css';
@@ -6,94 +9,120 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Hearth & Co. design tokens: the ONE source for colour, type, radius, spacing and shadow.
- * Source: ui-ux-pro-max (E-commerce Luxury stone neutrals + warm CTA; Newsreader / Inter),
- * warmed for a "hearth" brand. Contrast checked (WCAG AA): see CLAUDE.md > Design tokens.
- * Components use the semantic names (bg-primary, text-muted-foreground...), never raw hex.
+ * ============================================================================================
+ * BAZARIO DESIGN TOKENS: the ONE place for colour, font family, font size and text colour.
+ * Editorial minimalism: warm paper, near-black ink, hairline rules, one clay accent, ink buttons.
+ * Contrast (WCAG AA) is listed in CLAUDE.md > Design. Components never use raw hex or px sizes:
+ *   colour → bg-background / bg-paper-sunk / bg-card, text-ink / text-ink-muted / text-ink-subtle,
+ *            text-clay, border-border; the dark band is `.night` (roles flip inside it)
+ *   type   → type-display, type-h1, type-h2, type-h3, type-lead, type-eyebrow, type-price,
+ *            plus text-xs / text-sm / text-base / text-lg / text-xl for UI copy (values pinned here)
+ * ============================================================================================
  */
 :root {
-  --radius: 0.625rem;
+  /* ---- Palette (raw values live ONLY here) ---- */
+  --paper: #f6f4ef; /* page */
+  --paper-raised: #fbfaf7; /* cards, inputs, popovers */
+  --paper-sunk: #ece8df; /* quiet bands, skeletons, hover */
+  --ink: #161616; /* 16.5:1 on paper */
+  --ink-muted: #55524c; /* secondary copy, 7.1:1 on paper, 6.4:1 on sunk */
+  --ink-subtle: #6f6b64; /* captions, meta, 4.8:1 on paper */
+  --line: #e2ded5; /* hairlines */
+  --line-strong: #cfc9bd; /* inputs */
+  --clay-tone: #9c4221; /* the one accent, 5.9:1 on paper */
+  --night: #1d1c1a; /* the one dark band */
+  --night-ink: #f6f4ef; /* 15.5:1 on night */
+  --night-muted: #b9b4aa; /* 8.3:1 on night */
 
-  --background: #faf7f2; /* cream */
-  --foreground: #1c1917; /* stone-900, 16.4:1 on cream */
-  --card: #ffffff;
-  --card-foreground: #1c1917;
-  --popover: #ffffff;
-  --popover-foreground: #1c1917;
-
-  --primary: #a6461f; /* ember: white text 5.97:1 */
-  --primary-hover: #8f3b19;
+  /* ---- Semantic roles (components use these) ---- */
+  --radius: 0.375rem;
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --subtle-foreground: var(--ink-subtle);
+  --clay: var(--clay-tone);
+  --card: var(--paper-raised);
+  --card-foreground: var(--ink);
+  --popover: var(--paper-raised);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink); /* ink buttons, white label 18:1 */
+  --primary-hover: #34322f;
   --primary-foreground: #ffffff;
-
-  --secondary: #f3ede4; /* oat */
-  --secondary-foreground: #1c1917;
-
-  --muted: #f3ede4;
-  --muted-foreground: #57534e; /* 7.1:1 on cream, 6.6:1 on oat */
-
-  --accent: #efe6d8;
-  --accent-foreground: #1c1917;
-
-  --brass: #854d0e; /* text-safe gold, 6.4:1 on cream */
-
-  --destructive: #b91c1c; /* 6.5:1 on white */
+  --secondary: var(--paper-sunk);
+  --secondary-foreground: var(--ink);
+  --muted: var(--paper-sunk);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--paper-sunk);
+  --accent-foreground: var(--ink);
+  --destructive: #b91c1c; /* 5.9:1 on paper */
   --destructive-foreground: #ffffff;
-  --success: #15803d; /* 5.0:1 on white */
+  --success: #15803d; /* 4.6:1 on paper */
   --success-foreground: #ffffff;
-  --warning: #92400e;
+  --warning: #8a5a14; /* "Only n left", 5.4:1 on paper */
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--ink);
 
-  --border: #e4dccf;
-  --input: #d6ccbc;
-  --ring: #a6461f;
-
-  /* Product placeholder tints (category colour + initials), all pass 4.5:1 with --foreground */
-  --tint-1: #f1d9c9;
-  --tint-2: #dfe5d3;
-  --tint-3: #d9e2ea;
-  --tint-4: #eedfc0;
-  --tint-5: #e7d6df;
-  --tint-6: #d8e3df;
+  /* Product placeholder grounds: quiet, desaturated (ink initials pass AA on all) */
+  --tint-1: #e9ddd0; /* sand */
+  --tint-2: #dde3d5; /* sage */
+  --tint-3: #d9e0e4; /* mist */
+  --tint-4: #eadfcf; /* oat */
+  --tint-5: #e6d9d6; /* blush */
+  --tint-6: #d7dcd6; /* stone */
 }
 
-.dark {
-  --background: #171412;
-  --foreground: #f5f0e8;
-  --card: #201c19;
-  --card-foreground: #f5f0e8;
-  --popover: #201c19;
-  --popover-foreground: #f5f0e8;
-  --primary: #e0875e;
-  --primary-hover: #eb9c77;
-  --primary-foreground: #1c1917;
-  --secondary: #2a2420;
-  --secondary-foreground: #f5f0e8;
-  --muted: #2a2420;
-  --muted-foreground: #c2b8ab;
-  --accent: #332b26;
-  --accent-foreground: #f5f0e8;
-  --brass: #e2b261;
-  --destructive: #f87171;
-  --destructive-foreground: #1c1917;
-  --success: #4ade80;
-  --success-foreground: #1c1917;
-  --warning: #fbbf24;
-  --border: #3a322c;
-  --input: #4a403a;
-  --ring: #e0875e;
-  --tint-1: #4a3226;
-  --tint-2: #333b2c;
-  --tint-3: #2c3640;
-  --tint-4: #463a22;
-  --tint-5: #40303a;
-  --tint-6: #2b3b36;
+/* The one dark band (footer, closing section): every component works inside it unchanged. */
+.night {
+  --background: var(--night);
+  --foreground: var(--night-ink);
+  --subtle-foreground: var(--night-muted);
+  --card: #262522;
+  --card-foreground: var(--night-ink);
+  --muted-foreground: var(--night-muted);
+  --primary: var(--night-ink);
+  --primary-hover: #ffffff;
+  --primary-foreground: var(--night);
+  --border: #3a3833;
+  --input: #4a4740;
+  --ring: var(--night-ink);
+  --clay: #e0a183; /* 7.9:1 on night */
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
 @theme inline {
+  /* ---- Font families ---- */
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Newsreader Variable', ui-serif, Georgia, serif;
+  --font-display: 'Newsreader Variable', ui-serif, Georgia, serif;
 
+  /* ---- UI copy sizes: Tailwind's names pinned to our values ---- */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.55;
+  --text-base: 1rem;
+  --text-base--line-height: 1.65;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.6;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.45;
+
+  /* ---- Editorial scale (used through the type-* utilities below) ---- */
+  --text-display: clamp(3rem, 1.9rem + 4.6vw, 6.5rem);
+  --text-h1: clamp(2.25rem, 1.6rem + 2.6vw, 4rem);
+  --text-h2: clamp(1.875rem, 1.4rem + 1.8vw, 3rem);
+  --text-h3: 1.375rem;
+  --text-lead: clamp(1.0625rem, 0.98rem + 0.4vw, 1.3125rem);
+  --text-eyebrow: 0.75rem;
+
+  /* ---- Colour utilities ---- */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-ink: var(--foreground);
+  --color-ink-muted: var(--muted-foreground);
+  --color-ink-subtle: var(--subtle-foreground);
+  --color-clay: var(--clay);
+  --color-paper-sunk: var(--paper-sunk);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -107,7 +136,6 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-brass: var(--brass);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
@@ -123,39 +151,83 @@
   --color-tint-5: var(--tint-5);
   --color-tint-6: var(--tint-6);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
   --radius-xl: calc(var(--radius) + 4px);
 
-  /* Warm, low shadows (stone-tinted, never pure black) */
-  --shadow-xs: 0 1px 2px 0 rgb(68 64 60 / 0.06);
-  --shadow-sm: 0 1px 3px 0 rgb(68 64 60 / 0.08), 0 1px 2px -1px rgb(68 64 60 / 0.06);
-  --shadow-md: 0 6px 16px -4px rgb(68 64 60 / 0.12), 0 2px 4px -2px rgb(68 64 60 / 0.06);
-  --shadow-lg: 0 16px 32px -12px rgb(68 64 60 / 0.18);
+  /* Editorial = flat surfaces; one soft shadow for floating layers only (menus, toasts, sheets) */
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 12px 32px -12px rgb(22 22 22 / 0.18);
+  --shadow-lg: 0 24px 48px -16px rgb(22 22 22 / 0.22);
 
-  /* Type scale (1.25 ratio, 16px body) */
-  --text-display: 3.5rem;
-  --text-display--line-height: 1.05;
-  --text-display--letter-spacing: -0.02em;
-
-  /* Motion: 150-300ms micro-interactions */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-
   /* z-index scale: 10 sticky, 20 dropdown, 30 overlay, 50 toast */
 }
 
-/* Equal left/right content edges on every page (Taste rule 4). */
+/* ---- Type styles: every heading and editorial line goes through these ---- */
+@utility type-display {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+@utility type-h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-h1);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+@utility type-h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+@utility type-h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+@utility type-lead {
+  font-size: var(--text-lead);
+  line-height: 1.6;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+@utility type-eyebrow {
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--clay);
+}
+@utility type-price {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+/* Equal left/right content edges on every page. */
 @utility page-wrap {
   margin-inline: auto;
   width: 100%;
-  max-width: 80rem;
-  padding-inline: 1rem;
+  max-width: 84rem;
+  padding-inline: 1.25rem;
   @media (width >= 40rem) {
-    padding-inline: 1.5rem;
+    padding-inline: 2rem;
   }
   @media (width >= 64rem) {
-    padding-inline: 2rem;
+    padding-inline: 3rem;
   }
 }
 
@@ -168,12 +240,17 @@
     text-rendering: optimizeLegibility;
   }
   body {
-    @apply bg-background font-sans text-base leading-relaxed text-foreground antialiased;
+    @apply bg-background font-sans text-base text-foreground antialiased;
   }
-  h1,
-  h2,
+  /* Bare headings already look editorial; pages pick the level's type-* utility. */
+  h1 {
+    @apply type-h1;
+  }
+  h2 {
+    @apply type-h2;
+  }
   h3 {
-    @apply font-serif tracking-tight text-balance;
+    @apply type-h3;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
