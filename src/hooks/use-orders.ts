@@ -2,8 +2,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { toast } from 'sonner';
 
 import { ordersApi } from '@/api/endpoints';
-import type { OrderListParams } from '@/api/types';
-import { orderRef } from '@/lib/orders';
+import type { ForwardStatus, OrderListParams } from '@/api/types';
+import { orderRef, STATUS_LABEL } from '@/lib/orders';
 import { queryKeys } from '@/lib/query';
 
 /** Your own orders (admins: all orders), newest first. */
@@ -32,6 +32,20 @@ export function useCancelOrder() {
       void queryClient.invalidateQueries({ queryKey: ['orders', 'list'] });
       void queryClient.invalidateQueries({ queryKey: ['products'] });
       toast.success(`Order ${orderRef(order.id)} is cancelled`);
+    },
+  });
+}
+
+/** PATCH /orders/:id/status (seller of an item, or admin): forward only. */
+export function useSetOrderStatus() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status }: { id: string; status: ForwardStatus }) =>
+      ordersApi.setStatus(id, status),
+    onSuccess: (order) => {
+      queryClient.setQueryData(queryKeys.order(order.id), order);
+      void queryClient.invalidateQueries({ queryKey: ['orders', 'list'] });
+      toast.success(`Order ${orderRef(order.id)} is ${STATUS_LABEL[order.status].toLowerCase()}`);
     },
   });
 }
